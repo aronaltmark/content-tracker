@@ -563,6 +563,46 @@ test('lists what a dry run would do, and excludes from the list', async () => {
 	expect(airtable.records('Files').map(record => record.fields._path).sort()).toEqual(['/shots/new.txt', '/shots/notes.txt'])
 })
 
+test('skips a folder from the list, so nothing in it is tracked', async () => {
+	await setUp()
+	await fs.writeFile(path.join(root, 'media/keep.txt'), 'kept')
+	await page.getByRole('button', { name: 'Activity' }).click()
+	await page.getByRole('button', { name: 'Run once' }).click()
+	await expect(page.getByTestId('result')).toContainText('Last run at')
+	await page.getByRole('button', { name: 'Tracked' }).click()
+
+	await page.getByTestId('tracked').getByRole('cell', { name: '/shots/notes.txt', exact: true }).click({ button: 'right' })
+	await page.getByTestId('exclude-menu').getByRole('menuitem', { name: 'Skip the folder /shots' }).click()
+	await expect(page.getByTestId('excluded')).toContainText('Skipping ./shots')
+	await page.getByRole('button', { name: 'Settings' }).click()
+	await expect(page.getByLabel('Skip folders')).toHaveValue('./shots')
+
+	await app.evaluate(({ dialog }) => {
+		dialog.showMessageBox = async () => ({ response: 1 })
+	})
+	await page.getByRole('button', { name: 'Activity' }).click()
+	await page.getByRole('button', { name: 'Run once' }).click()
+	await expect(page.getByTestId('files')).toContainText('1 removed')
+	expect(airtable.records('Files').map(record => record.fields._path)).toEqual(['/keep.txt'])
+	expect(airtable.records('Folders').map(record => record.fields._path)).toEqual(['/'])
+})
+
+test('keeps a tip inside the window, even at the edge of a step', async () => {
+	await page.getByTestId('step-filtering').getByRole('button', { name: 'Filtering' }).click()
+	const tip = page.getByRole('img', { name: /aren't looked in/ })
+	await tip.hover()
+
+	const bubble = tip.locator('.bubble')
+	await expect(bubble).toHaveCSS('opacity', '1')
+	const box = await bubble.boundingBox()
+	const window = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
+	expect(box.x).toBeGreaterThanOrEqual(0)
+	expect(box.x + box.width).toBeLessThanOrEqual(window.width)
+	expect(box.y + box.height).toBeLessThanOrEqual(window.height)
+	// against the window, so the step it's in can't clip it
+	await expect(bubble).toHaveCSS('position', 'fixed')
+})
+
 test('tracks only the files, with folders turned off', async () => {
 	await setUp()
 	await page.getByTestId('track-folders').uncheck()

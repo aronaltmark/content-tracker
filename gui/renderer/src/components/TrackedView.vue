@@ -63,11 +63,18 @@ const literal = text => text.replace(/[\\*?[\]{}()!+@]/g, '\\$&')
 const nameOf = path => path.split('/').pop()
 const folderOf = path => path.split('/').slice(0, -1).join('/')
 
+// a rule that's only the folder itself: one with no / would match a folder of that name anywhere
+const folderRule = path => path.lastIndexOf('/') ? literal(path.slice(1)) : `./${literal(path.slice(1))}`
+const skip = path => ({ label: 'Skip the folder', subject: path, type: 'dirs', rule: 'skip', pattern: folderRule(path) })
+
 function choices(item) {
 	if(kind.value == 'folders') {
 		if(item.path == '/')
 			return []
-		return [{ label: 'Exclude the folder', subject: item.path, type: 'dirs', pattern: `${literal(item.path.slice(1))}/**` }]
+		return [
+			{ label: 'Exclude the folder', subject: item.path, type: 'dirs', pattern: `${literal(item.path.slice(1))}/**` },
+			skip(item.path)
+		]
 	}
 
 	const name = nameOf(item.path)
@@ -76,7 +83,8 @@ function choices(item) {
 	return [
 		{ label: 'Exclude files called', subject: name, type: 'files', pattern: literal(name) },
 		folder && { label: 'Exclude everything in', subject: folder, type: 'files', pattern: `${literal(folder.slice(1))}/**` },
-		extension && { label: 'Exclude every', subject: `.${extension}`, after: 'file', type: 'files', pattern: `*.${literal(extension)}` }
+		extension && { label: 'Exclude every', subject: `.${extension}`, after: 'file', type: 'files', pattern: `*.${literal(extension)}` },
+		folder && skip(folder)
 	].filter(choice => choice)
 }
 
