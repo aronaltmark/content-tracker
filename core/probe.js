@@ -75,21 +75,21 @@ function tagDuration(tag) {
  * @param {boolean} videoStill whether it's an image
  * @param {number} fps frames per second
  * @param {number} fileDuration the file's length, if the stream hasn't got one
- * @returns {object} .frames & .framesExact
+ * @returns {object} .videoFrames & .videoFramesExact
  */
 function frameCount(videoStream, videoStill, fps, fileDuration) {
 	if(!videoStream)
-		return { frames: 0, framesExact: false }
+		return { videoFrames: 0, videoFramesExact: false }
 	// an image is one frame of a sequence, so a folder of them adds up to its length
 	if(videoStill)
-		return { frames: 1, framesExact: true }
+		return { videoFrames: 1, videoFramesExact: true }
 
 	const counted = number(videoStream.nb_frames)
 	if(counted > 0)
-		return { frames: Math.round(counted), framesExact: true }
+		return { videoFrames: Math.round(counted), videoFramesExact: true }
 
 	const duration = number(videoStream.duration) || tagDuration(videoStream.tags?.DURATION) || number(fileDuration)
-	return { frames: Math.round(duration * fps), framesExact: false }
+	return { videoFrames: Math.round(duration * fps), videoFramesExact: false }
 }
 
 /**
