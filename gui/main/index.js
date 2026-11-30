@@ -201,16 +201,17 @@ handle('config:export', async () => {
 })
 
 // a rule added from the list of what's tracked, by its name, folder or extension
-handle('config:exclude', async (type, pattern) => {
-	if(!['files', 'dirs'].includes(type) || typeof pattern != 'string' || !pattern)
+handle('config:exclude', async (type, pattern, rule = 'excludes') => {
+	const allowed = { files: ['excludes'], dirs: ['excludes', 'skip'] }
+	if(!Object.hasOwn(allowed, type) || !allowed[type].includes(rule) || typeof pattern != 'string' || !pattern)
 		throw new Error('Not allowed')
 
 	const config = structuredClone(store.view().config)
 	// a config imported without rules has none to add to yet
 	const rules = (config.settings.files.rules ??= {})
-	const excludes = ((rules[type] ??= { includes: [], excludes: [] }).excludes ??= [])
-	if(!excludes.includes(pattern))
-		excludes.push(pattern)
+	const patterns = ((rules[type] ??= { includes: [], excludes: [] })[rule] ??= [])
+	if(!patterns.includes(pattern))
+		patterns.push(pattern)
 	await store.save(config)
 	menuBar?.update()
 	return view()

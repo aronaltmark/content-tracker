@@ -569,6 +569,8 @@ const SERVICE_ACCOUNTS = 'https://github.com/garethnunns/content-tracker#with-a-
 					<SettingField label="Exclude files" tip="Files that match any of these aren't tracked.">
 						<textarea v-model="rules.fileExcludes.value" spellcheck="false" />
 					</SettingField>
+				</div>
+				<div class="columns thirds">
 					<SettingField label="Include folders" tip="Only folders that match one of these get a record. Files in the others are still found.">
 						<textarea v-model="rules.dirIncludes.value" spellcheck="false" />
 					</SettingField>
@@ -633,6 +635,11 @@ const SERVICE_ACCOUNTS = 'https://github.com/garethnunns/content-tracker#with-a-
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 	gap: 12px;
+}
+
+/* the folders' include, exclude and skip side by side, wherever there's room for all three */
+.columns.thirds {
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
 }
 
 .field-group {

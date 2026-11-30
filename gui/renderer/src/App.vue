@@ -87,10 +87,10 @@ async function act(action) {
 }
 
 // a rule from the list of what's tracked, which goes into the settings and takes effect next run
-async function exclude({ type, pattern }) {
+async function exclude({ type, rule = 'excludes', pattern }) {
 	await act(async () => {
-		settings.value = await tracker.exclude(type, pattern)
-		excluded.value = `Excluded ${pattern} - it'll go on the next run.`
+		settings.value = await tracker.exclude(type, pattern, rule)
+		excluded.value = `${rule == 'skip' ? 'Skipping' : 'Excluded'} ${pattern} - it'll go on the next run.`
 	})
 }
 

@@ -25,7 +25,7 @@ Download the latest version for Mac (Apple Silicon or Intel), Windows or Linux (
 2. Try a **Dry run** to see what it will change, without affecting your existing data.
 3. **Run once** updates the table, and **Start watching** keeps it up to date.
 
-**Tracked** lists what was found in the last run, with its size, dates and media details - click a heading to sort by it, including when each was first found. After a dry run it's coloured by what it would do: green for new, orange for modified, red for deleted, grey for unchanged. Click anything to stop tracking it by its name, folder or extension.
+**Tracked** lists what was found in the last run, with its size, dates and media details - click a heading to sort by it, including when each was first found. After a dry run it's coloured by what it would do: green for new, orange for modified, red for deleted, grey for unchanged. Click anything to stop tracking it by its name, folder or extension, or to skip its folder so nothing in it is looked at.
 
 You can close the window once it's configured and it will carry on in the menu bar (or the tray, on Windows), where you can run it once, start watching or open the settings. Tick **Open at Login** there to have it start with your computer.
 
@@ -328,7 +328,7 @@ Which folders and files are tracked: `dirs` decides which folders get a record, 
 
 They're matched against the path as it's tracked, like `/05 Delivery/shot_v001.tif`, so the same rules work wherever the folders are and on Mac & Windows. It still looks through every folder whatever the rules say, so a file in a folder that isn't tracked can still be.
 
-`dirs` also has `skip`, for folders that aren't looked in at all, so nothing in them is tracked: anything already tracked from them is removed, as with any other rule. It's quicker than excluding everything in them, for big folders that never matter, like render caches or the frames of a work in progress. The folders in [`dirs`](#configsettingsfilesdirs) themselves are always looked in, _e.g._
+`dirs` also has `skip`, for folders that aren't looked in at all, so nothing in them is tracked, the folder included: anything already tracked from them is removed, as with any other rule. It's quicker than excluding everything in them, for big folders that never matter, like render caches or the frames of a work in progress. The folders in [`dirs`](#configsettingsfilesdirs) themselves are always looked in, _e.g._
 
 ```json
 "dirs": {

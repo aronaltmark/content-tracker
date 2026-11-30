@@ -8,7 +8,7 @@ contextBridge.exposeInMainWorld('tracker', {
 	resetConfig: () => ipcRenderer.invoke('config:reset'),
 	importConfig: () => ipcRenderer.invoke('config:import'),
 	exportConfig: () => ipcRenderer.invoke('config:export'),
-	exclude: (type, pattern) => ipcRenderer.invoke('config:exclude', type, pattern),
+	exclude: (type, pattern, rule) => ipcRenderer.invoke('config:exclude', type, pattern, rule),
 	signIn: provider => ipcRenderer.invoke('auth:sign-in', provider),
 	signOut: provider => ipcRenderer.invoke('auth:sign-out', provider),
 	cancelBrowser: () => ipcRenderer.invoke('browser:cancel'),
