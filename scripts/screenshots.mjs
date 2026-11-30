@@ -117,16 +117,15 @@ async function draw(app, work, name, html, { width, height }) {
 	await page.close()
 }
 
-// a Mac window round a picture, with its title bar, traffic lights and shadow
-// room for the whole of the shadow, which would otherwise stop in a hard edge
-const MARGIN = { side: 110, top: 80, bottom: 150 }
+// a Mac window round a picture, with its title bar and traffic lights, right to its edges:
+// no shadow, as one looks out of place wherever the picture's shown
 const TITLE_BAR = 28
 
 function macWindow(title, content, width, height) {
 	return `<style>
-		body { padding: ${MARGIN.top}px ${MARGIN.side}px ${MARGIN.bottom}px }
-		.window { width: ${width}px; border-radius: 11px; overflow: hidden; background: #f5f5f7;
-			box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.25), 0 22px 70px rgb(0 0 0 / 0.32), 0 6px 18px rgb(0 0 0 / 0.12) }
+		.window { position: relative; width: ${width}px; border-radius: 11px; overflow: hidden; background: #f5f5f7 }
+		/* its edge, inside it, so it's outlined on a page as white as it is */
+		.window::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18); pointer-events: none }
 		.bar { position: relative; height: ${TITLE_BAR}px; display: flex; align-items: center; justify-content: center;
 			background: #ececee; border-bottom: 0.5px solid rgb(0 0 0 / 0.12); font-weight: 600; color: #4d4d52 }
 		.lights { position: absolute; left: 13px; top: 8px; display: flex; gap: 8px }
@@ -140,10 +139,7 @@ function macWindow(title, content, width, height) {
 	</div>`
 }
 
-const framed = (width, height) => ({
-	width: width + MARGIN.side * 2,
-	height: height + TITLE_BAR + MARGIN.top + MARGIN.bottom
-})
+const framed = (width, height) => ({ width, height: height + TITLE_BAR })
 
 // the folders and files the tables show, with what the tracker found out about them
 const ROWS = [
