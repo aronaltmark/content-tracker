@@ -9,7 +9,7 @@ import { silentLogger } from './logger.js'
 
 const MEDIA_KEYS = Object.keys(mediaValues())
 
-const compareNames =(a, b) => (a < b ? -1 : a > b ? 1 : 0)
+const compareNames = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 
 /**
  * The path within the project, as a unix style path
