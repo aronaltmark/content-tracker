@@ -588,7 +588,10 @@ test('skips a folder from the list, so nothing in it is tracked', async () => {
 })
 
 test('keeps a tip inside the window, even at the edge of a step', async () => {
-	await page.getByTestId('step-filtering').getByRole('button', { name: 'Filtering' }).click()
+	const step = page.getByTestId('step-filtering')
+	await step.getByRole('button', { name: 'Filtering' }).click()
+	// once it's unfolded, or the tip moves out from under the pointer and the bubble goes again
+	await step.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)))
 	const tip = page.getByRole('img', { name: /aren't looked in/ })
 	await tip.hover()
 
